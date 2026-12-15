@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-bol
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.bolmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-bol")
+  (:iri-base "https://itonami.cloud/ns/bol-market-entry-compliance#")
+
+  (class :bol-market-entry-compliance/OperatorEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:bol-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bol-market-entry-compliance/entityId)
+    (:required [:bol-market-entry-compliance/entityId :bol-market-entry-compliance/legalName :bol-market-entry-compliance/nitNumber :bol-market-entry-compliance/registrationDate :bol-market-entry-compliance/isForeignEntity :bol-market-entry-compliance/annualRevenueBoliviano])
+    (:invariant "The governor must never cite wound-down authorities (e.g. FUNDEMPRESA) as current; only SEPREC per Ley N° 1398 + DS N° 4596 is the valid bus")
+    (:meaning "independent-compliance-governor"))
+
+  (class :bol-market-entry-compliance/RegistrationProcedure
+    (:extends [:kotoba/Resource])
+    (:implements [:bol-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bol-market-entry-compliance/procedureId)
+    (:required [:bol-market-entry-compliance/procedureId :bol-market-entry-compliance/procedureName :bol-market-entry-compliance/legalBasis :bol-market-entry-compliance/responsibleAuthority :bol-market-entry-compliance/estimatedDurationDays :bol-market-entry-compliance/isMandatory :bol-market-entry-compliance/entityId])
+    (:invariant "An operator cannot be approved for market entry while any critical finding (nit-unverified, incumplido-listed, stale-business-registration-a")
+    (:meaning "registration-state-machine"))
+
+  (class :bol-market-entry-compliance/ComplianceFinding
+    (:extends [:kotoba/Resource])
+    (:implements [:bol-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bol-market-entry-compliance/findingId)
+    (:required [:bol-market-entry-compliance/findingId :bol-market-entry-compliance/findingCode :bol-market-entry-compliance/severity :bol-market-entry-compliance/detectedAt :bol-market-entry-compliance/isResolved :bol-market-entry-compliance/resolutionNotes :bol-market-entry-compliance/evaluationId])
+    (:invariant "An operator is eligible for a procurement opportunity only when all mandatory registration procedures are complete and no critical complianc")
+    (:meaning "eligibility-filter"))
+
+  (class :bol-market-entry-compliance/ProcurementOpportunity
+    (:extends [:kotoba/Resource])
+    (:implements [:bol-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bol-market-entry-compliance/opportunityId)
+    (:required [:bol-market-entry-compliance/opportunityId :bol-market-entry-compliance/title :bol-market-entry-compliance/estimatedValueBoliviano :bol-market-entry-compliance/publicationDate :bol-market-entry-compliance/deadlineDate :bol-market-entry-compliance/requiresLocalContent :bol-market-entry-compliance/entityId])
+    (:invariant "Every regulatory reference cited in a compliance finding must have isCurrent=true; references to superseded instruments must be flagged as s")
+    (:meaning "reference-currency-check"))
+
+  (class :bol-market-entry-compliance/RegulatoryReference
+    (:extends [:kotoba/Resource])
+    (:implements [:bol-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bol-market-entry-compliance/referenceId)
+    (:required [:bol-market-entry-compliance/referenceId :bol-market-entry-compliance/referenceCode :bol-market-entry-compliance/referenceTitle :bol-market-entry-compliance/effectiveDate :bol-market-entry-compliance/isCurrent :bol-market-entry-compliance/issuingBody :bol-market-entry-compliance/findingId :bol-market-entry-compliance/procedureId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An official legal instrument, decree, or regulation cited as the spec-basis for compliance evaluation."))
+
+  (class :bol-market-entry-compliance/GovernorEvaluation
+    (:extends [:kotoba/Resource])
+    (:implements [:bol-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :bol-market-entry-compliance/evaluationId)
+    (:required [:bol-market-entry-compliance/evaluationId :bol-market-entry-compliance/evaluatedAt :bol-market-entry-compliance/totalFindings :bol-market-entry-compliance/criticalFindings :bol-market-entry-compliance/isApproved :bol-market-entry-compliance/governorVersion])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single evaluation run of the Market-Entry Compliance Governor against an operator's registration state."))
+
+  (relation :bol-market-entry-compliance/operatorHasRegistrationProcedure
+    (:from :bol-market-entry-compliance/OperatorEntity)
+    (:to :bol-market-entry-compliance/RegistrationProcedure)
+    (:foreign-key :bol-market-entry-compliance/entityId))
+
+  (relation :bol-market-entry-compliance/governorEvaluationProducedFinding
+    (:from :bol-market-entry-compliance/GovernorEvaluation)
+    (:to :bol-market-entry-compliance/ComplianceFinding)
+    (:foreign-key :bol-market-entry-compliance/evaluationId))
+
+  (relation :bol-market-entry-compliance/complianceFindingReferencesRegulation
+    (:from :bol-market-entry-compliance/ComplianceFinding)
+    (:to :bol-market-entry-compliance/RegulatoryReference)
+    (:foreign-key :bol-market-entry-compliance/findingId))
+
+  (relation :bol-market-entry-compliance/operatorEligibleForOpportunity
+    (:from :bol-market-entry-compliance/OperatorEntity)
+    (:to :bol-market-entry-compliance/ProcurementOpportunity)
+    (:foreign-key :bol-market-entry-compliance/entityId))
+
+  (relation :bol-market-entry-compliance/registrationProcedureGovernedByReference
+    (:from :bol-market-entry-compliance/RegistrationProcedure)
+    (:to :bol-market-entry-compliance/RegulatoryReference)
+    (:foreign-key :bol-market-entry-compliance/procedureId))
+
+  (action :bol-market-entry-compliance/register-operator-entity
+    (:target :bol-market-entry-compliance/OperatorEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new operator entity record with NIT/SIN tax registration details for Bolivian market-entry evaluation."))
+
+  (action :bol-market-entry-compliance/run-compliance-evaluation
+    (:target :bol-market-entry-compliance/GovernorEvaluation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute the Market-Entry Compliance Governor against an operator to produce findings including stale-registration-authority and incumplido-list checks."))
+
+  (action :bol-market-entry-compliance/resolve-compliance-finding
+    (:target :bol-market-entry-compliance/ComplianceFinding)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compliance finding as resolved after the operator has remediated the identified issue."))
+
+  (action :bol-market-entry-compliance/publish-procurement-opportunity
+    (:target :bol-market-entry-compliance/ProcurementOpportunity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new Bolivian public-procurement opportunity with estimated value and local-content requirements."))
+
+  (action :bol-market-entry-compliance/update-regulatory-reference-status
+    (:target :bol-market-entry-compliance/RegulatoryReference)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a regulatory reference as current or superseded based on decree updates (e.g. FUNDEMPRESA wound-down vs. SEPREC current authority)."))
+
+)
