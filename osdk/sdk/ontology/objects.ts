@@ -1,6 +1,6 @@
-export { ComplianceFinding } from './objects/ComplianceFinding.js';
-export { GovernorEvaluation } from './objects/GovernorEvaluation.js';
-export { OperatorEntity } from './objects/OperatorEntity.js';
-export { ProcurementOpportunity } from './objects/ProcurementOpportunity.js';
-export { RegistrationProcedure } from './objects/RegistrationProcedure.js';
-export { RegulatoryReference } from './objects/RegulatoryReference.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Iso3166BolConceptNode } from './objects/Iso3166BolConceptNode.js';
+export { Iso3166BolCrosswalkEdge } from './objects/Iso3166BolCrosswalkEdge.js';
+export { Iso3166BolReceipt } from './objects/Iso3166BolReceipt.js';
+export { Iso3166BolSchemeEntry } from './objects/Iso3166BolSchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
